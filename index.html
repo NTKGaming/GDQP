@@ -67,6 +67,9 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-a
 #mUrl{flex:1;min-width:0;font-size:14px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit}
 #mBox iframe{width:100%;height:180px;border:0;border-radius:10px;margin-top:10px}
 #mBox:empty{display:none}
+#mPanel{transition:opacity .2s,transform .2s}
+#mPanel.folded{opacity:0;pointer-events:none;transform:translateY(12px) scale(.96)}
+#mToggle.on{box-shadow:0 0 0 3px #22c55e,0 4px 14px rgba(79,70,229,.4)}
 </style>
 </head>
 <body>
@@ -77,7 +80,11 @@ th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-a
 <main id="app"></main>
 <div id="music">
   <button id="mToggle" title="Nhạc nền YouTube">🎵</button>
-  <div id="mPanel" class="hidden">
+  <div id="mPanel" class="folded">
+    <div class="row between" style="margin-bottom:8px">
+      <b class="sm">🎵 Nhạc nền</b>
+      <button class="btn sec sm" id="mHide" title="Ẩn bảng, nhạc vẫn chạy">Ẩn bảng</button>
+    </div>
     <div class="row">
       <input id="mUrl" placeholder="Dán link YouTube (video hoặc playlist)">
     </div>
@@ -451,15 +458,19 @@ function playMusic(raw) {
   if (!src) return setMsg('Link không hợp lệ. Hãy dán link video hoặc playlist YouTube.');
   $('#mBox').innerHTML = `<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen title="Nhạc nền"></iframe>`;
   try { localStorage.setItem(MKEY, raw.trim()); } catch (e) {}
+  $('#mToggle').classList.add('on');
   setMsg('Đang phát. Dùng nút phát/tạm dừng trong khung YouTube.');
 }
 
 function stopMusic() {
   $('#mBox').innerHTML = '';
+  $('#mToggle').classList.remove('on');
   setMsg('Đã tắt nhạc.');
 }
 
-$('#mToggle').onclick = () => $('#mPanel').classList.toggle('hidden');
+// Fold/unfold only changes opacity, so the YouTube iframe keeps running in the background
+$('#mToggle').onclick = () => $('#mPanel').classList.toggle('folded');
+$('#mHide').onclick = () => $('#mPanel').classList.add('folded');
 $('#mPlay').onclick = () => playMusic($('#mUrl').value);
 $('#mStop').onclick = stopMusic;
 $('#mUrl').onkeydown = e => { if (e.key === 'Enter') playMusic($('#mUrl').value); };
